@@ -1,0 +1,41 @@
+global:
+  domain: argocd.local
+
+configs:
+  cm:
+    url: https://argocd.local
+    admin.enabled: "true"
+    oidc.config: |
+      name: Keycloak
+      issuer: https://keycloak.local/realms/argocd
+      clientID: argocd
+      clientSecret: $oidc.keycloak.clientSecret
+      requestedScopes: ["openid", "profile", "email", "groups"]
+  rbac:
+    policy.csv: |
+      g, argocd-admins, role:admin
+      g, argocd-readonly, role:readonly
+    scopes: "[groups]"
+  secret:
+    extra:
+      oidc.keycloak.clientSecret: "argocd-client-secret-dev"
+
+server:
+  ingress:
+    enabled: true
+    ingressClassName: nginx
+    hostname: argocd.local
+    tls: true
+    annotations:
+      nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/backend-protocol: "HTTPS"
+  insecure: false
+
+dex:
+  enabled: false
+
+notifications:
+  enabled: false
+
+applicationSet:
+  enabled: false

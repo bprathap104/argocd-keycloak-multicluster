@@ -1,0 +1,93 @@
+{
+  "realm": "argocd",
+  "enabled": true,
+  "sslRequired": "none",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "resetPasswordAllowed": false,
+  "editUsernameAllowed": false,
+  "groups": [
+    {
+      "name": "argocd-admins",
+      "path": "/argocd-admins"
+    },
+    {
+      "name": "argocd-readonly",
+      "path": "/argocd-readonly"
+    }
+  ],
+  "clients": [
+    {
+      "clientId": "argocd",
+      "name": "Argo CD",
+      "enabled": true,
+      "publicClient": false,
+      "secret": "argocd-client-secret-dev",
+      "redirectUris": [
+        "https://argocd.local/auth/callback"
+      ],
+      "webOrigins": [
+        "https://argocd.local"
+      ],
+      "protocol": "openid-connect",
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": true,
+      "serviceAccountsEnabled": false,
+      "fullScopeAllowed": true,
+      "protocolMappers": [
+        {
+          "name": "groups",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-group-membership-mapper",
+          "consentRequired": false,
+          "config": {
+            "full.path": "false",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "claim.name": "groups",
+            "userinfo.token.claim": "true"
+          }
+        }
+      ]
+    }
+  ],
+  "users": [
+    {
+      "username": "admin@argocd.local",
+      "email": "admin@argocd.local",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Argo",
+      "lastName": "Admin",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "admin123",
+          "temporary": false
+        }
+      ],
+      "groups": [
+        "/argocd-admins"
+      ]
+    },
+    {
+      "username": "viewer@argocd.local",
+      "email": "viewer@argocd.local",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Argo",
+      "lastName": "Viewer",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "viewer123",
+          "temporary": false
+        }
+      ],
+      "groups": [
+        "/argocd-readonly"
+      ]
+    }
+  ]
+}
