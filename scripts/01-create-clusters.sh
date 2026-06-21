@@ -14,7 +14,7 @@ create_cluster() {
     return 0
   fi
 
-  log "Creating kind cluster '${name}'..."
+  log "Creating kind cluster '${name}' (${KIND_NODE_IMAGE})..."
   kind create cluster \
     --name "${name}" \
     --config "${config}" \

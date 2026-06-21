@@ -3,10 +3,12 @@ set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 export ROOT_DIR
+export PATH="${HOME}/.local/bin:${PATH}"
 
 export KUBECONFIG="${KUBECONFIG:-$HOME/.kube/kind-multicluster-config}"
 export KIND_NETWORK="${KIND_NETWORK:-kind-multicluster}"
 export KIND_EXPERIMENTAL_DOCKER_NETWORK="${KIND_NETWORK}"
+export KIND_NODE_IMAGE="${KIND_NODE_IMAGE:-kindest/node:v1.35.5}"
 
 export PROD_CONTEXT="kind-prod"
 export NONPROD_CONTEXT="kind-nonprod"
@@ -33,10 +35,35 @@ use_prod() {
   kubectl config use-context "${PROD_CONTEXT}" >/dev/null
 }
 
+cleanup_stuck_helm_release() {
+  local release="$1"
+  local namespace="$2"
+
+  if ! helm status "${release}" -n "${namespace}" >/dev/null 2>&1; then
+    return 0
+  fi
+
+  local status
+  status="$(helm status "${release}" -n "${namespace}" -o json 2>/dev/null \
+    | python3 -c 'import json,sys; print(json.load(sys.stdin).get("info",{}).get("status",""))' 2>/dev/null || true)"
+
+  if [[ "${status}" == pending-* ]]; then
+    log "Cleaning stuck helm release '${release}' (status: ${status})"
+    helm uninstall "${release}" -n "${namespace}" 2>/dev/null \
+      || kubectl delete secret -n "${namespace}" -l "owner=helm,name=${release}" --ignore-not-found
+    kubectl delete namespace "${namespace}" --ignore-not-found --wait=true
+  fi
+}
+
 wait_for_pods() {
   local namespace="$1"
   local timeout="${2:-300s}"
-  kubectl wait --for=condition=Ready pods --all -n "${namespace}" --timeout="${timeout}"
+  local selector="${3:-app.kubernetes.io/component=controller}"
+
+  kubectl wait --for=condition=Ready pod \
+    -l "${selector}" \
+    -n "${namespace}" \
+    --timeout="${timeout}"
 }
 
 ensure_hosts_entry() {
@@ -141,4 +168,42 @@ write_coredns_hosts_file() {
     ip="$(control_plane_ip "${cluster}")"
     echo "${ip} ${cluster}-control-plane" >> "${out_file}"
   done
+}
+
+patch_argocd_oidc_ca() {
+  local cert_file="${ROOT_DIR}/.secrets/tls/tls.crt"
+
+  if [[ ! -f "${cert_file}" ]]; then
+    generate_tls_secret argocd local-dev-tls
+  fi
+
+  log "Adding local-dev TLS root CA to Argo CD OIDC config"
+
+  python3 - "${cert_file}" <<'PY'
+import sys
+import subprocess
+
+cert_file = sys.argv[1]
+with open(cert_file) as f:
+    ca_lines = f.read().strip().splitlines()
+
+ca_block = "\n".join("  " + line for line in ca_lines)
+oidc_config = f"""name: Keycloak
+issuer: https://keycloak.local/realms/argocd
+clientID: argocd
+clientSecret: $oidc.keycloak.clientSecret
+requestedScopes: ["openid", "profile", "email"]
+rootCA: |
+{ca_block}
+"""
+
+patch = {"data": {"oidc.config": oidc_config}}
+subprocess.run(
+    ["kubectl", "-n", "argocd", "patch", "configmap", "argocd-cm", "--type", "merge", "-p", __import__("json").dumps(patch)],
+    check=True,
+)
+PY
+
+  kubectl -n argocd rollout restart deployment/argocd-server
+  kubectl -n argocd rollout status deployment/argocd-server --timeout=300s
 }

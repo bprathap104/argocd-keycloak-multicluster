@@ -25,6 +25,8 @@ main() {
 
   wait_for_pods argocd 900s
 
+  patch_argocd_oidc_ca
+
   local admin_password
   admin_password="$(kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath='{.data.password}' 2>/dev/null | base64 -d || true)"
   if [[ -n "${admin_password}" ]]; then

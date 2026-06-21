@@ -12,9 +12,10 @@ All clusters share the `kind-multicluster` Docker network so Argo CD can reach r
 
 ## Prerequisites
 
-- Docker (running)
-- kind, kubectl, openssl, python3, curl
-- Helm and Argo CD CLI (installed to `~/.local/bin` by `make prereqs` or `bash scripts/00-prereqs.sh`)
+- Docker (running, cgroup v2 — required for Kubernetes 1.35)
+- kubectl, openssl, python3, curl
+- kind v0.32.0+ and Helm/Argo CD CLI (installed to `~/.local/bin` by `make prereqs`)
+- Kubernetes **v1.35.5** node image (`kindest/node:v1.35.5`; use `KIND_NODE_IMAGE=kindest/node:v1.34.8` for 1.34)
 - sudo access for `/etc/hosts` entry (or add manually)
 
 ## Quick start

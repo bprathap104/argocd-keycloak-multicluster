@@ -5,20 +5,16 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 # shellcheck source=scripts/common.sh
 source "${ROOT_DIR}/scripts/common.sh"
 
+INGRESS_KIND_MANIFEST="${INGRESS_KIND_MANIFEST:-https://raw.githubusercontent.com/kubernetes/ingress-nginx/controller-v1.12.0/deploy/static/provider/kind/deploy.yaml}"
+
 main() {
-  require_cmd helm
   use_prod
 
-  helm repo add ingress-nginx https://kubernetes.github.io/ingress-nginx >/dev/null 2>&1 || true
-  helm repo update ingress-nginx
+  cleanup_stuck_helm_release ingress-nginx ingress-nginx
+  helm uninstall ingress-nginx -n ingress-nginx 2>/dev/null || true
 
-  kubectl create namespace ingress-nginx --dry-run=client -o yaml | kubectl apply -f -
-
-  helm upgrade --install ingress-nginx ingress-nginx/ingress-nginx \
-    --namespace ingress-nginx \
-    --values "${ROOT_DIR}/helm/ingress-nginx-values.yaml" \
-    --wait \
-    --timeout 10m
+  log "Installing ingress-nginx via official Kind manifest..."
+  kubectl apply -f "${INGRESS_KIND_MANIFEST}"
 
   wait_for_pods ingress-nginx 600s
 

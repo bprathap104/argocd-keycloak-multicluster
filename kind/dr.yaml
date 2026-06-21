@@ -6,3 +6,4 @@ networking:
   serviceSubnet: "10.98.0.0/16"
 nodes:
   - role: control-plane
+    image: kindest/node:v1.35.5

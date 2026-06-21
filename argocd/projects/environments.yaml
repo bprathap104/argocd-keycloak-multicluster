@@ -10,7 +10,6 @@ spec:
   destinations:
     - name: prod
       namespace: guestbook
-      server: https://prod-control-plane:6443
   clusterResourceWhitelist:
     - group: "*"
       kind: "*"
@@ -30,7 +29,6 @@ spec:
   destinations:
     - name: nonprod
       namespace: guestbook
-      server: https://nonprod-control-plane:6443
   clusterResourceWhitelist:
     - group: "*"
       kind: "*"
@@ -50,7 +48,6 @@ spec:
   destinations:
     - name: dr
       namespace: guestbook
-      server: https://dr-control-plane:6443
   clusterResourceWhitelist:
     - group: "*"
       kind: "*"

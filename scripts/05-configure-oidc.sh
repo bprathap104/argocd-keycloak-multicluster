@@ -37,9 +37,6 @@ patch_argocd_oidc_secret() {
   kubectl -n argocd patch secret argocd-secret \
     --type merge \
     -p "{\"stringData\":{\"oidc.keycloak.clientSecret\":\"${KEYCLOAK_CLIENT_SECRET}\"}}"
-
-  kubectl -n argocd rollout restart deployment/argocd-server
-  kubectl -n argocd rollout status deployment/argocd-server --timeout=300s
 }
 
 main() {
@@ -58,6 +55,7 @@ main() {
   token="$(get_admin_token)"
   import_realm "${token}"
   patch_argocd_oidc_secret
+  patch_argocd_oidc_ca
 
   log "OIDC configured. Test users:"
   log "  admin@argocd.local / admin123  (argocd-admins)"

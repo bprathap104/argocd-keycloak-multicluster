@@ -10,7 +10,7 @@ configs:
       issuer: https://keycloak.local/realms/argocd
       clientID: argocd
       clientSecret: $oidc.keycloak.clientSecret
-      requestedScopes: ["openid", "profile", "email", "groups"]
+      requestedScopes: ["openid", "profile", "email"]
   rbac:
     policy.csv: |
       g, argocd-admins, role:admin

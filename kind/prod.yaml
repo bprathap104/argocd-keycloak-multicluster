@@ -6,6 +6,7 @@ networking:
   serviceSubnet: "10.96.0.0/16"
 nodes:
   - role: control-plane
+    image: kindest/node:v1.35.5
     kubeadmConfigPatches:
       - |
         kind: InitConfiguration
