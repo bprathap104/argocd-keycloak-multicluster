@@ -38,6 +38,8 @@ bash scripts/04-install-argocd.sh
 bash scripts/05-configure-oidc.sh
 bash scripts/06-register-clusters.sh
 bash scripts/07-deploy-apps.sh
+bash scripts/08-install-ephemeral-access.sh
+bash scripts/09-configure-ephemeral-access.sh
 ```
 
 This runs:
@@ -46,6 +48,16 @@ This runs:
 2. `make clusters` — create three Kind clusters
 3. `make install` — ingress → Keycloak → Argo CD → OIDC → cluster registration
 4. `make apps` — deploy guestbook to all three clusters
+
+### Ephemeral access (optional add-on)
+
+After the base platform is up:
+
+```bash
+make ephemeral
+```
+
+See [docs/ephemeral-access.md](docs/ephemeral-access.md) for a quick lab overview, or [docs/ephemeral-access-plugin-guide.md](docs/ephemeral-access-plugin-guide.md) for the full operator guide (install, CR inspection, troubleshooting).
 
 ## URLs and credentials
 
@@ -107,6 +119,7 @@ kubectl --context kind-dr get pods -n guestbook
 | `make clusters` | Create Kind clusters |
 | `make install` | Full platform install on prod |
 | `make apps` | Apply sample Argo CD Applications |
+| `make ephemeral` | Install argocd-ephemeral-access extension |
 | `make up` | Full bootstrap |
 | `make status` | Health summary |
 | `make login` | SSO login instructions |
@@ -132,6 +145,8 @@ Removes all Kind clusters, the Docker network, and kubeconfig. Keycloak realm da
 ```
 ├── kind/           # Kind cluster configs (unique CIDRs per cluster)
 ├── helm/           # Helm values for ingress, Keycloak, Argo CD
+├── ephemeral-access/  # Ephemeral access CRs and version pins
+├── docs/              # Keycloak and ephemeral-access guides
 ├── keycloak/       # Realm import JSON
 ├── argocd/         # AppProjects and sample Applications
 └── scripts/        # Bootstrap and teardown scripts

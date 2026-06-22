@@ -1,0 +1,29 @@
+# Applied by scripts/09-configure-ephemeral-access.sh after the backend is installed.
+configs:
+  params:
+    server.enable.proxy.extension: "true"
+  cm:
+    extension.config.ephemeral: |
+      services:
+      - url: http://backend.argocd-ephemeral-access.svc.cluster.local
+  rbac:
+    policy.csv: |
+      g, argocd-admins, role:admin
+      g, argocd-readonly, role:readonly
+      p, role:readonly, extensions, invoke, ephemeral, allow
+    scopes: "[groups, email]"
+
+server:
+  extensions:
+    enabled: true
+    extensionList:
+      - name: extension-ephemeral-access
+        env:
+          - name: EXTENSION_NAME
+            value: ephemeral-access
+          - name: EXTENSION_URL
+            value: https://github.com/argoproj-labs/argocd-ephemeral-access/releases/download/v1.1.0/extension.tar.gz
+          - name: EXTENSION_CHECKSUM_URL
+            value: https://github.com/argoproj-labs/argocd-ephemeral-access/releases/download/v1.1.0/extension_checksums.txt
+          - name: EXTENSION_JS_VARS
+            value: '{"EPHEMERAL_ACCESS_DEFAULT_DISPLAY_ACCESS":"Read","EPHEMERAL_ACCESS_DEFAULT_TARGET_ROLE":"devops","EPHEMERAL_ACCESS_LABEL_KEY":"ephemeral-access/enabled","EPHEMERAL_ACCESS_LABEL_VALUE":"true","EPHEMERAL_ACCESS_MAIN_BANNER":"Request temporary elevated access to sync and operate on this application."}'

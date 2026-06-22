@@ -1,0 +1,26 @@
+apiVersion: ephemeral-access.argoproj-labs.io/v1alpha1
+kind: RoleTemplate
+metadata:
+  name: devops
+  namespace: argocd-ephemeral-access
+spec:
+  description: Temporary sync and operate permissions on {{.application}}
+  name: devops
+  policies:
+    - p, {{.role}}, applications, get, {{.project}}/{{.application}}, allow
+    - p, {{.role}}, applications, sync, {{.project}}/{{.application}}, allow
+    - p, {{.role}}, applications, action/*, {{.project}}/{{.application}}, allow
+    - p, {{.role}}, applications, delete/*/Pod/*/*, {{.project}}/{{.application}}, allow
+    - p, {{.role}}, logs, get, {{.project}}/{{.application}}, allow
+---
+apiVersion: ephemeral-access.argoproj-labs.io/v1alpha1
+kind: RoleTemplate
+metadata:
+  name: sync-only
+  namespace: argocd-ephemeral-access
+spec:
+  description: Temporary sync permission on {{.application}}
+  name: sync-only
+  policies:
+    - p, {{.role}}, applications, get, {{.project}}/{{.application}}, allow
+    - p, {{.role}}, applications, sync, {{.project}}/{{.application}}, allow

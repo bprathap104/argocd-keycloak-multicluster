@@ -15,7 +15,7 @@ configs:
     policy.csv: |
       g, argocd-admins, role:admin
       g, argocd-readonly, role:readonly
-    scopes: "[groups]"
+    scopes: "[groups, email]"
   secret:
     extra:
       oidc.keycloak.clientSecret: "argocd-client-secret-dev"
